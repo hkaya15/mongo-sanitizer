@@ -26,12 +26,13 @@ const DOT_NO_SQL_CHARS_TO_REPLACE = /[\$\.]/g;
 // Prüft, ob ein Wert ein einfaches JavaScript-Objekt ist.
 // Dies ist entscheidend, um während der Bereinigung nur echte Objekte rekursiv zu verarbeiten.
 export function isPlainObject(val: any): val is Record<string, any> {
-  return (
-    typeof val === 'object' &&
-    val !== null &&
-    !Array.isArray(val) &&
-    val.constructor === Object
-  );
+  if (typeof val !== 'object' || val === null || Array.isArray(val)) {
+    return false;
+  }
+  // Check the prototype instead of `val.constructor`: on parsed input,
+  // "constructor" can be an ordinary data key rather than the real constructor (#8).
+  const proto = Object.getPrototypeOf(val);
+  return proto === Object.prototype || proto === null;
 }
 
 /**
