@@ -1,5 +1,3 @@
-import cloneDeep from 'lodash.clonedeep';
-
 // NoSQL sorgularında özel anlamı olan "$" ve "." karakterlerini tanımlar.
 // Bunları değiştirmek, istenmeyen sorgu manipülasyonlarını engeller.
 
@@ -99,16 +97,6 @@ export function _sanitize(
     return { isSanitized: hasSanitized, target: obj };
   }
 
-  // Orijinal objeyi değiştirmemek için derin bir kopya oluşturur.
-  // Temizleme işlemleri bu kopya üzerinde yapılır.
-
-  // Creates a deep copy to avoid modifying the the original object.
-  // Sanitization operations are performed on this copy.
-
-  // Erstellt eine tiefe Kopie, um das ursprüngliche Objekt nicht zu verändern.
-  // Bereinigungsvorgänge werden auf dieser Kopie durchgeführt.
-  const target = cloneDeep(obj);
-
   // Objelerin ve dizilerin içindeki her elemanı recursive olarak temizler.
   // Hem anahtarları hem de değerleri kontrol eder ve değiştirir.
 
@@ -133,6 +121,13 @@ export function _sanitize(
           if (key.match(keyCharRegex)) {
             newKey = key.replace(keyCharRegex, replaceWith);
             if (!dryRun) hasSanitized = true;
+          }
+
+          // Never copy a "__proto__" key: assigning it would change the prototype
+          // of the new object instead of adding a property (#10).
+          if (key === '__proto__' || newKey === '__proto__') {
+            hasSanitized = true;
+            continue;
           }
 
           // Recursively sanitize value
@@ -183,7 +178,8 @@ export function _sanitize(
     return current;
   }
 
-  const sanitizedTarget = _recursiveSanitize(target);
+  // Objects and arrays are rebuilt while walking, so the input is never modified.
+  const sanitizedTarget = _recursiveSanitize(obj);
 
   return { isSanitized: hasSanitized, target: dryRun ? obj : sanitizedTarget };
 }
