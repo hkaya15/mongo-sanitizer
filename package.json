@@ -1,6 +1,6 @@
 {
   "name": "mongo-sanitizer",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "An Express.js middleware to prevent NoSQL injection attacks by sanitizing req.body, req.query, and req.params. Supports custom replacement and dot notation handling",
   "license": "MIT",
   "author": "Hüseyin Kaya",
@@ -20,13 +20,11 @@
     "test": "tsc && node --test \"test/*.test.js\""
   },
   "dependencies": {
-    "qs": "^6.x.x",
-    "lodash.clonedeep": "^4.x.x"
+    "qs": "^6.x.x"
   },
   "devDependencies": {
     "@types/express": "^5.x.x",
     "@types/qs": "^6.x.x",
-    "@types/lodash.clonedeep": "^4.x.x",
     "@types/node": "^22.x.x",
     "typescript": "^5.x.x"
   },
